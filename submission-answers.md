@@ -32,6 +32,10 @@ production or real-customer claims are made anywhere.
   note demo, screen recording with narration)
 - Status: file present in the project directory (verified
   29 Nov 2026). Paste its public link here before submitting.
+- Expansion demo: `demo/listingcheck-expansion-demo.mp4` (80 seconds,
+  the four expansion products with narration; thumbnail
+  `demo/listingcheck-expansion-thumbnail.png`). Paste its public
+  link here before submitting.
 - Earlier listing-only demo: `demo/listingcheck-demo.mp4`.
 - Planned flow (rules Section 8): problem, Telegraph request, returned
   intelligence and Provider evidence, observed cost, completed result,
@@ -292,5 +296,7 @@ same Intents through the existing Telegraph client.
 - Code: `src/procurement.js`.
 
 Tests: `npm test` runs 92 tests (77 original + 15 expansion), all
-passing. Demo narration notes for an expansion video are in
-`demo/expansion-narration.txt`.
+passing. The expansion demo video is
+`demo/listingcheck-expansion-demo.mp4` (narration notes in
+`demo/expansion-narration.txt`). The expansion code is in the public
+repository at commit f2b83f1cdf276b9335ebb58a23b9444fe20e613c.
