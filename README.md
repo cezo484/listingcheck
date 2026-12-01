@@ -12,7 +12,9 @@ verdict names the evidence behind it. The memo is the evidence pack a
 human reviewer starts from. It is not a listing decision.
 
 Built for the Telegraph Hackathon Season II, Mission 01 Exchange,
-track Apps and Agents.
+track Apps and Agents. Extended for the Tencent 01 Enterprise
+Decision Assurance use case: the same checks now also produce an
+enterprise decision note (see below).
 
 ## How it works
 
@@ -88,6 +90,64 @@ For a real run you need a testnet wallet with test USDC:
     node src/cli.js demo
       Run the full memo on fixture answers. No network, no payment.
       The output is labelled a demo.
+
+    node src/cli.js enterprise --subject "Example token issuer" \
+        --question "Should we onboard this counterparty?" \
+        --type counterparty --token 0x833589fCD6eDb6E08f4c7C32D4f71B54bda02913 \
+        --lean approve --claims "The contract is audited|Volume is organic"
+      Enterprise Decision Assurance mode. Buys the investigation
+      checks through Telegraph (the listing core plus a sanctions
+      screen on the named entity) and prints a decision note: the
+      initial lean, the evidence, material risks, missing
+      information, next steps, and how the decision changed
+      (APPROVE, CONDITIONAL APPROVE, or REJECT). The note and ledger
+      are saved under runs/enterprise-<timestamp>/.
+
+    node src/cli.js enterprise-demo
+      Run the enterprise decision note on fixture answers. The
+      scenario is an exchange listings committee leaning APPROVE on a
+      token counterparty; the evidence (an unreadable audit answer
+      and 32% artificial volume) moves the decision to CONDITIONAL
+      APPROVE. No network, no payment.
+
+    node src/cli.js solana-demo
+      Solana pre-payment verification on fixtures: sanctions screen
+      on the counterparty plus a mint/freeze authority read on the
+      token, ending in an APPROVE / HOLD / REJECT assurance report.
+      No transaction is sent.
+
+    node src/cli.js acp-demo
+      ACP sanctions screening service on fixtures: two agent
+      requests (one clear, one flagged) with revenue-versus-cost
+      accounting.
+
+    node src/cli.js monitor-demo
+      Continuous counterparty monitoring on fixtures: two heartbeat
+      passes; the second pass raises one high-severity alert when a
+      counterparty flips from clear to flagged.
+
+    node src/cli.js procurement-demo
+      Verified autonomous procurement on fixtures: three supplier
+      invoices end in PAY, HOLD_FOR_APPROVAL, and BLOCK under the
+      written policy. Instructions are simulated; no money moves.
+
+## Enterprise Decision Assurance (Tencent 01)
+
+The enterprise mode answers a business decision question about a
+supplier, investment, contract, or counterparty. The operator gives
+the decision context (subject, question, initial lean, and the claims
+behind the lean). The agent buys specialist intelligence through
+Telegraph, cross-checks the claims against the evidence, and writes a
+decision note: material risks, missing information (including claims
+no check in the run covers), next steps, and the decision after the
+evidence, with the change from the initial lean stated plainly. A
+blocking flag rejects; cautions and unreadable evidence make the
+approval conditional on named signing gates; only a fully clear run
+approves.
+
+Hunyuan integration point: a Hunyuan or Tencent Cloud ADP agent can
+invoke this mode and present the note to the decision maker. This
+testnet prototype makes no live Hunyuan call, and the note says so.
 
 ## Costs and limits
 
@@ -169,6 +229,7 @@ for every request.
     src/memo.js        Verdict rule and memo rendering
     src/ledger.js      Spend ledger records
     src/demo.js        Fixture run for reproduction without funds
+    src/enterprise.js  Enterprise Decision Assurance mode and demo
     src/cli.js         Command line interface
     test/              Unit tests (node:test, no framework)
     evidence/          Dated snapshots from the live node

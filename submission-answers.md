@@ -11,6 +11,8 @@ production or real-customer claims are made anywhere.
 - Contact / GitHub username: cezo484
 - Track: Apps & Agents
 - Mission: Mission 01 Exchange
+- Extension: Tencent 01 Enterprise Decision Assurance (enterprise
+  decision note mode, added 29 Nov 2026)
 - Project name: ListingCheck
 - Repository: https://github.com/cezo484/listingcheck
 - Bounties repo starred by: cezo484
@@ -26,11 +28,11 @@ production or real-customer claims are made anywhere.
 
 ## 2. Short demo video
 
-- File: `demo/listingcheck-demo.mp4` (2-5 minutes, screen recording)
-- Status: PENDING — the video is produced separately and was not in
-  the project directory when this document was written (24 Nov 2026).
-  Add the file under `demo/` before submitting, and paste its public
-  link here.
+- File: `demo/listingcheck-enterprise-demo.mp4` (enterprise decision
+  note demo, screen recording with narration)
+- Status: file present in the project directory (verified
+  29 Nov 2026). Paste its public link here before submitting.
+- Earlier listing-only demo: `demo/listingcheck-demo.mp4`.
 - Planned flow (rules Section 8): problem, Telegraph request, returned
   intelligence and Provider evidence, observed cost, completed result,
   how to try it.
@@ -44,8 +46,9 @@ demo; a real run needs a fresh testnet wallet with test USDC.
 Install and demo (no network, no payment):
 
     npm install
-    npm test          # run the test suite (65 tests)
-    npm run demo      # full memo on fixture answers, labelled a demo
+    npm test               # run the test suite (77 tests)
+    npm run demo           # full memo on fixture answers, labelled a demo
+    npm run enterprise-demo  # enterprise decision note on fixtures
 
 Real run (testnet):
 
@@ -126,9 +129,9 @@ All evidence is in the repository:
   `evidence/debug-2026-11-19-eth-sepolia-402.md`: the Base Sepolia
   payment rejection and the working Ethereum Sepolia settlement,
   documented with reproduction scripts.
-- Tests: 65 tests pass, 0 fail (verified 24 Nov 2026, `npm test`,
+- Tests: 77 tests pass, 0 fail (verified 29 Nov 2026, `npm test`,
   node:test, no framework). Test files: `test/checks.test.js`,
-  `test/telegraph.test.js`.
+  `test/telegraph.test.js`, `test/enterprise.test.js`.
 - Testnet wallet used for the demo runs (testnet only, no real
   funds, no mainnet use): 0x5fe684c303a4aA9d53f02f29Aa800f72C02A0DcA
 
@@ -148,6 +151,18 @@ devnode, paid with x402 on Ethereum Sepolia. Spending caps are built
 in ($0.02 per call, $1.00 per run), and a quote above the cap is
 refused before anything is signed.
 
+Enterprise extension (Tencent 01): `node src/cli.js enterprise` takes
+a decision context (supplier, investment, contract, or counterparty;
+the decision question; the initial lean; the claims behind it), buys
+the investigation checks through Telegraph, and returns a decision
+note with material risks, missing information, next steps, and the
+decision after the evidence. In the demo scenario a listings
+committee leaning APPROVE moves to CONDITIONAL APPROVE after the
+evidence shows an unreadable audit answer and 32% artificial volume.
+The Hunyuan integration point is the note contract: a Hunyuan or
+Tencent Cloud ADP agent can invoke the mode and present the note.
+This testnet prototype makes no live Hunyuan call.
+
 Try it without funds: `npm install`, then `npm run demo` prints a
 full memo on fixture answers. For a real run, fund a fresh testnet
 wallet from the Circle faucet and run
@@ -161,11 +176,12 @@ is a starting point for a human reviewer, not a listing decision.
 
 Public updates (growth evidence, rules Section 6, 20 points):
 
-- Day 1 (problem and what ListingCheck does): (live X URL pending)
+- Day 1 (problem and what ListingCheck does):
+  https://x.com/melisim001/status/2125182730015015038
 - Day 2 (technical progress, intents, x402 flow, spending caps):
-  (live X URL pending)
+  https://x.com/melisim001/status/2125500028395327839
 - Day 3 (working result, how to try it, honest limits):
-  (live X URL pending)
+  https://x.com/melisim001/status/2125862006116794748
 - Drafts: `updates/day1.md`, `updates/day2.md`, `updates/day3.md`
 - Independent developer testing or adoption: none claimed. No
   third-party use is reported; the growth evidence is the three
@@ -220,3 +236,61 @@ agree to possible buyer introductions.
 - No private keys, wallet secrets, or credentials are included in
   this submission or in the repository. `.env` is excluded by
   `.gitignore`; only `.env.example` ships.
+
+## 9. Expansion products (added 1 Dec 2026)
+
+The same intelligence core (paid Telegraph purchases with price guard,
+budget caps, conservative answer reading, and a cost ledger) now powers
+four additional commercial products. Each maps to a use case the
+organizers encouraged after the Cachet miner's paid-request demand.
+All four run offline on fixtures for the demo; the live path buys the
+same Intents through the existing Telegraph client.
+
+### 9.1 Solana pre-payment verification
+
+- Mission fit: Solana institutional transaction assurance and
+  pre-payment verification; Solana agentic payments.
+- What it does: before an institution releases a Solana payment, it
+  buys a sanctions screen on the counterparty and a mint-risk read
+  (mint/freeze authority) on the token, then returns an
+  APPROVE / HOLD / REJECT assurance report with evidence and cost.
+  It never sends a transaction; a human signer releases funds.
+- Run: `npm run solana-demo` (fixtures, no network).
+- Code: `src/solana-verify.js`.
+
+### 9.2 ACP sanctions screening service
+
+- Mission fit: Virtuals autonomous intelligence businesses offering
+  sanctions intelligence through ACP (use cases 07-09).
+- What it does: packages the sanctions capability as a priced agent
+  offering (`cachet-sanctions-screen`, 0.05 USDC per screen) with a
+  service manifest, structured matched/not-matched responses, and
+  revenue-versus-cost accounting against the Telegraph purchase.
+- Run: `npm run acp-demo` (fixtures, no network).
+- Code: `src/acp-service.js`.
+
+### 9.3 Continuous counterparty monitoring
+
+- Mission fit: continuous counterparty monitoring through OpenClaw
+  and Hermes (use cases 19-20); Tencent 02 Continuous Enterprise
+  Intelligence.
+- What it does: re-screens a watchlist on every heartbeat pass and
+  alerts only when a verdict changes, so an always-on agent can run
+  it each cycle without spamming its operator.
+- Run: `npm run monitor-demo` (two fixture passes, no network).
+- Code: `src/monitor.js`.
+
+### 9.4 Verified autonomous procurement
+
+- Mission fit: Visa verified autonomous procurement (use case 10).
+- What it does: a procurement agent verifies a supplier invoice
+  before payment: flagged suppliers are blocked, unreadable screens
+  hold the payment, and amounts above the 500 USDC auto-approval
+  limit need a human approver. The output is a simulated payment
+  instruction; no money moves and no card credentials are held.
+- Run: `npm run procurement-demo` (fixtures, no network).
+- Code: `src/procurement.js`.
+
+Tests: `npm test` runs 92 tests (77 original + 15 expansion), all
+passing. Demo narration notes for an expansion video are in
+`demo/expansion-narration.txt`.

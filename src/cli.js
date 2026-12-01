@@ -12,7 +12,7 @@
 // from the environment or from a local .env file. The key is never
 // printed and never written anywhere except that .env file.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, http } from "viem";
@@ -39,6 +39,18 @@ import { InputError, buildChecks, readFinding, validateInput } from "./checks.js
 import { buildMemo, renderMarkdown } from "./memo.js";
 import { ledgerEntry, writeRun } from "./ledger.js";
 import { runDemo } from "./demo.js";
+import {
+  buildEnterpriseChecks,
+  buildEnterpriseNote,
+  readEnterpriseFinding,
+  renderEnterpriseMarkdown,
+  runEnterpriseDemo,
+  validateEnterpriseInput,
+} from "./enterprise.js";
+import { runSolanaDemo } from "./solana-verify.js";
+import { runAcpDemo } from "./acp-service.js";
+import { runMonitorDemo } from "./monitor.js";
+import { runProcurementDemo } from "./procurement.js";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 
@@ -105,6 +117,17 @@ Usage:
         List the Mission 01 intents with live miner counts.
   demo
         Run the full memo on fixture answers. No network, no payment.
+  enterprise --subject "..." --question "..." [--type counterparty]
+      [--token 0x...] [--chain base] [--social @handle]
+      [--lean approve|conditional|reject|review]
+      [--claims "claim one|claim two"] [--route engine|direct] [--out dir]
+        Enterprise Decision Assurance: buy the investigation checks
+        through Telegraph and print a decision note showing the
+        initial lean, the evidence, material risks, missing
+        information, and how the decision changed.
+  enterprise-demo
+        Run the enterprise decision note on fixture answers.
+        No network, no payment.
 
 The wallet key comes from TELEGRAPH_WALLET_PRIVATE_KEY in .env.
 See .env.example. Never put a real wallet key here; testnet only.`);
@@ -278,6 +301,108 @@ async function cmdCheck(token, flags) {
   console.log(`\nSaved to ${outDir}`);
 }
 
+async function cmdEnterprise(flags) {
+  const claims = flags.claims
+    ? String(flags.claims).split("|").map((c) => c.trim()).filter(Boolean)
+    : [];
+  const input = validateEnterpriseInput({
+    decisionType: flags.type,
+    subject: flags.subject,
+    question: flags.question,
+    initialLean: flags.lean,
+    claims,
+    token: flags.token,
+    chain: flags.chain,
+    social: flags.social,
+  });
+  if (input.token) {
+    try {
+      const eth = createPublicClient({
+        chain: mainnet,
+        transport: http(ETHEREUM_RPC, { timeout: 15_000 }),
+      });
+      input.block = Number(await eth.getBlockNumber());
+    } catch {
+      console.log(
+        `Head-block lookup failed; using pinned block ${FALLBACK_ETH_BLOCK} for the on-chain check.`,
+      );
+    }
+  }
+  const route = flags.route ?? "engine";
+  if (route !== "engine" && route !== "direct") {
+    throw new InputError(`unknown route "${route}". Use engine or direct.`);
+  }
+  const limits = loadLimits();
+  const checks = buildEnterpriseChecks(input);
+  const worstCase = checks.length * limits.maxPricePerCallUsdc;
+  if (worstCase > limits.budgetCapUsdc) {
+    throw new BudgetCapError(
+      `worst case ${worstCase} USDC for ${checks.length} checks exceeds the budget cap ${limits.budgetCapUsdc}`,
+    );
+  }
+  if (checks.length > limits.maxRequestsPerRun) {
+    throw new BudgetCapError(
+      `${checks.length} checks exceeds the per-run limit ${limits.maxRequestsPerRun}`,
+    );
+  }
+
+  const client = makeClient();
+  const startedAt = new Date().toISOString();
+  console.log(
+    `Investigating ${input.subject} (${checks.length} checks, route ${route}, budget cap $${limits.budgetCapUsdc} USDC testnet)`,
+  );
+  const settled = await Promise.allSettled(
+    checks.map(async (check) => {
+      const purchase =
+        route === "direct"
+          ? await client.buyDirect(check.intent, check.query)
+          : await client.buyRouted(check.intent, check.query);
+      return { check, purchase };
+    }),
+  );
+  const findings = [];
+  const entries = [];
+  for (let i = 0; i < settled.length; i++) {
+    const check = checks[i];
+    const s = settled[i];
+    if (s.status === "fulfilled") {
+      findings.push(readEnterpriseFinding(check, s.value.purchase));
+      entries.push(ledgerEntry(s.value.purchase, check));
+    } else {
+      findings.push(
+        readEnterpriseFinding(check, { status: "failed", error: shortError(s.reason) }),
+      );
+      entries.push({
+        at: new Date().toISOString(),
+        check: check.key,
+        intent: check.intent,
+        query: check.query,
+        route,
+        status: "failed",
+        error: shortError(s.reason),
+      });
+    }
+  }
+  const note = buildEnterpriseNote({
+    input,
+    findings,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    wallet: walletAddress(),
+  });
+  const markdown = renderEnterpriseMarkdown(note);
+  console.log("");
+  console.log(markdown);
+  const outDir =
+    flags.out ??
+    join(ROOT, "runs", `enterprise-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "decision-note.json"), JSON.stringify(note, null, 2) + "\n");
+  writeFileSync(join(outDir, "decision-note.md"), markdown + "\n");
+  writeFileSync(join(outDir, "ledger.json"), JSON.stringify(entries, null, 2) + "\n");
+  console.log(`\nSaved to ${outDir}`);
+}
+
 function shortError(err) {
   const msg = err instanceof Error ? err.message : String(err);
   return msg.slice(0, 300);
@@ -311,6 +436,34 @@ async function main() {
           social: flags.social,
           claim: flags.claim,
         });
+        console.log(markdown);
+        break;
+      }
+      case "enterprise":
+        await cmdEnterprise(flags);
+        break;
+      case "enterprise-demo": {
+        const { markdown } = runEnterpriseDemo();
+        console.log(markdown);
+        break;
+      }
+      case "solana-demo": {
+        const { markdown } = runSolanaDemo();
+        console.log(markdown);
+        break;
+      }
+      case "acp-demo": {
+        const { markdown } = await runAcpDemo();
+        console.log(markdown);
+        break;
+      }
+      case "monitor-demo": {
+        const { markdown } = await runMonitorDemo();
+        console.log(markdown);
+        break;
+      }
+      case "procurement-demo": {
+        const { markdown } = await runProcurementDemo();
         console.log(markdown);
         break;
       }

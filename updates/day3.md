@@ -39,4 +39,4 @@ Honest limits: miner answer quality varies, anything unreadable is marked inconc
 Record the live post URL here, and read the live post back to confirm
 no extra link appeared:
 
-- Live URL: (pending)
+- Live URL: https://x.com/melisim001/status/2125862006116794748 (verified live 26 Nov 2026; post 1/3 text matches, image attached, no extra link)

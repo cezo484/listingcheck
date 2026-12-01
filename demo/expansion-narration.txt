@@ -1,0 +1,13 @@
+Expansion demo narration (target 2-3 minutes, screen recording of the four fixture demos)
+
+[0:00] ListingCheck already buys ranked intelligence through Telegraph and turns it into a listing risk memo. The same core now powers four more products.
+
+[0:15] Solana pre-payment verification. Before an institution releases a payment, the tool screens the counterparty and checks the token mint for active mint or freeze authority. The report says APPROVE, HOLD, or REJECT, with the evidence and the cost of each check. It never sends the payment; a human signer does.
+
+[0:50] The ACP sanctions service sells that screening capability to other agents. The manifest prices it at five cents per screen. One request comes back clear, one comes back flagged, and the accounting line shows revenue against the intelligence cost actually paid.
+
+[1:20] Continuous counterparty monitoring re-screens a watchlist every heartbeat pass and stays silent until a verdict changes. In pass two, the carrier is newly listed, and exactly one high-severity alert fires.
+
+[1:50] Verified autonomous procurement checks a supplier invoice before payment. A small clear invoice is approved, a large one waits for a human approver, and a flagged supplier is blocked. The payment instruction is simulated; no money moves.
+
+[2:20] One intelligence core, five products, every claim tied to a paid request with a receipt. All demos run offline on fixtures; the live path buys the same Intents through Telegraph on testnet.

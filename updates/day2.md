@@ -39,4 +39,4 @@ Spending caps are built in: $0.02 per call, $1.00 per run. A quote above the cap
 Record the live post URL here, and read the live post back to confirm
 no extra link appeared:
 
-- Live URL: (pending)
+- Live URL: https://x.com/melisim001/status/2125500028395327839 (posted 25.11 ~11:01 TSİ, read back 11:05: text matches the approved draft except the user dropped the "(1/3)" suffix when posting; photo attached; no stray links; 2 replies = 2/3 + 3/3)

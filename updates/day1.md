@@ -38,4 +38,4 @@ Code and docs: https://github.com/cezo484/listingcheck and https://docs.telegrap
 Record the live post URL here, and read the live post back to confirm
 no extra link appeared:
 
-- Live URL: (pending)
+- Live URL: https://x.com/melisim001/status/2125182730015015038 (posted 24 Nov 14:00 TRT, @melisim001; photo attached; verified via fxtwitter 24 Nov 14:01 — text matches draft, no stray links; note: the (1/3) suffix was not in the posted text)

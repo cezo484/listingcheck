@@ -1,0 +1,20 @@
+--- segment 01 ---
+ListingCheck, Enterprise Decision Assurance. Before a business signs an important decision, it needs evidence, not claims. This testnet prototype buys specialist intelligence through Telegraph and turns it into a decision note.
+
+--- segment 02 ---
+Here is the decision. An exchange listings committee is asked to approve a token counterparty for listing. The initial lean is approve, based on the issuer's claims: the contract is audited, trading volume is organic, and the issuer is sanctions compliant.
+
+--- segment 03 ---
+The agent investigates before anyone signs. It buys six Telegraph checks in parallel: a contract audit, an on-chain metric, sanctions screens on the address and on the named entity, a wash trading check, and a social bot check. Every answer comes back with a receipt.
+
+--- segment 04 ---
+The evidence is mixed. Sanctions screens are clear. But wash trading reports thirty-two percent of volume as artificial, so the organic volume claim is not supported. And the audit answer cannot be read as a clear result, so the audited and safe claim stays unproven.
+
+--- segment 05 ---
+That evidence moves the decision. Approve becomes conditional approve, with two signing gates: obtain a readable contract audit result, and resolve the wash trading caution. The conditions are gates before signing, not follow-ups after funds move.
+
+--- segment 06 ---
+The output is the decision note. It states the initial lean, the decision after evidence, the material risks, the missing information, and the next steps, with every miner answer kept word for word. Six requests cost six cents of testnet USDC.
+
+--- segment 07 ---
+To try it, clone the repo, run npm install, then npm run enterprise-demo. It is free and needs no wallet. A Hunyuan or Tencent Cloud ADP agent can invoke this mode and present the note; this prototype makes no live Hunyuan call. Evidence before signing.
